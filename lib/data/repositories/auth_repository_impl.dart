@@ -1,3 +1,4 @@
+import 'package:social_media_mobile/domain/entities/user.dart' as domain;
 import 'package:social_media_mobile/domain/repositories/auth_repository.dart';
 import 'package:social_media_mobile/data/datasources/remote/firebase/auth/firebase_auth_datasource.dart';
 
@@ -17,8 +18,18 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> register(
-      {required String email, required String password}) async {
-    await authDatasource.register(email: email, password: password);
+  Future<domain.User> register({
+    required String email,
+    required String password,
+    required String username,
+    required String bio,
+  }) async {
+    final model = await authDatasource.register(
+      email: email,
+      password: password,
+      username: username,
+      bio: bio,
+    );
+    return model.toEntity();
   }
 }

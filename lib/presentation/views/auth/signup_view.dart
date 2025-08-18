@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:social_media_mobile/presentation/providers/auth_provider.dart';
 
-class SignupView extends StatefulWidget {
+class SignupView extends ConsumerStatefulWidget {
   final VoidCallback show;
   const SignupView(this.show, {super.key});
 
   @override
-  State<SignupView> createState() => _SignupViewState();
+  ConsumerState<SignupView> createState() => _SignupViewState();
 }
 
-class _SignupViewState extends State<SignupView> {
+class _SignupViewState extends ConsumerState<SignupView> {
   final email = TextEditingController();
   final password = TextEditingController();
   final bio = TextEditingController();
@@ -22,8 +24,11 @@ class _SignupViewState extends State<SignupView> {
   final FocusNode usernameF = FocusNode();
   final FocusNode passwordConfirmF = FocusNode();
 
+  String? localError;
+
   @override
   Widget build(BuildContext context) {
+    final vm = ref.watch(authVMProvider);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -40,12 +45,22 @@ class _SignupViewState extends State<SignupView> {
             SizedBox(height: 10.h),
             _textField(bio, Icons.abc, 'Bio', bioF),
             SizedBox(height: 10.h),
-            _textField(password, Icons.lock, 'Password', passwordF),
+            _textField(password, Icons.lock, 'Password', passwordF,
+                obscure: true),
             SizedBox(height: 10.h),
             _textField(passwordConfirm, Icons.lock, 'PasswordConfirm',
-                passwordConfirmF),
+                passwordConfirmF,
+                obscure: true),
+            if (localError != null || vm.error != null)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                child: Text(
+                  localError ?? vm.error ?? '',
+                  style: TextStyle(color: Colors.red, fontSize: 12.sp),
+                ),
+              ),
             SizedBox(height: 20.h),
-            _signupBtn(),
+            _signupBtn(vm),
             SizedBox(height: 10.h),
             _haveAccount(),
           ],
@@ -75,26 +90,59 @@ class _SignupViewState extends State<SignupView> {
     );
   }
 
-  Widget _signupBtn() {
+  Widget _signupBtn(vm) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.w),
-      child: Container(
-        alignment: Alignment.center,
-        width: double.infinity,
-        height: 44.h,
-        decoration: BoxDecoration(
-            color: Colors.black, borderRadius: BorderRadius.circular(10.r)),
-        child: Text('Sign up',
-            style: TextStyle(
-                fontSize: 23.sp,
-                color: Colors.white,
-                fontWeight: FontWeight.bold)),
+      child: GestureDetector(
+        onTap: vm.loading ? null : _onSignup,
+        child: Container(
+          alignment: Alignment.center,
+          width: double.infinity,
+          height: 44.h,
+          decoration: BoxDecoration(
+            color: vm.loading ? Colors.grey : Colors.black,
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: vm.loading
+              ? SizedBox(
+                  height: 24.h,
+                  width: 24.h,
+                  child: const CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2))
+              : Text('Sign up',
+                  style: TextStyle(
+                      fontSize: 23.sp,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold)),
+        ),
       ),
     );
   }
 
+  Future<void> _onSignup() async {
+    setState(() => localError = null);
+    if (password.text.trim() != passwordConfirm.text.trim()) {
+      setState(() => localError = 'Passwords do not match');
+      return;
+    }
+    final vm = ref.read(authVMProvider);
+
+    await vm.register(
+      email.text.trim(),
+      password.text.trim(),
+      username.text.trim(),
+      bio.text.trim(),
+    );
+
+    if (vm.error == null) {
+      // Optionally navigate or switch back to login view
+      widget.show();
+    }
+  }
+
   Widget _textField(TextEditingController controller, IconData icon,
-      String type, FocusNode focusNode) {
+      String type, FocusNode focusNode,
+      {bool obscure = false}) {
     return Container(
       height: 44.h,
       decoration: BoxDecoration(
@@ -102,6 +150,7 @@ class _SignupViewState extends State<SignupView> {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 10.w),
         child: TextField(
+          obscureText: obscure,
           style: TextStyle(fontSize: 18.sp, color: Colors.black),
           controller: controller,
           focusNode: focusNode,

@@ -16,16 +16,15 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl(authDatasource: ds);
 });
 
-final loginUseCaseProvider = Provider<LoginUseCase>((ref) {
-  final repo = ref.watch(authRepositoryProvider);
-  return LoginUseCase(repo);
-});
-
 final registerUseCaseProvider = Provider<RegisterUseCase>((ref) {
   final repo = ref.watch(authRepositoryProvider);
   return RegisterUseCase(repo);
 });
 
+final loginUseCaseProvider = Provider<LoginUseCase>((ref) {
+  final repo = ref.watch(authRepositoryProvider);
+  return LoginUseCase(repo);
+});
 final logoutUseCaseProvider = Provider<LogoutUseCase>((ref) {
   final repo = ref.watch(authRepositoryProvider);
   return LogoutUseCase(repo);

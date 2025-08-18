@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:social_media_mobile/domain/entities/user.dart' as domain;
 import 'package:social_media_mobile/domain/usecases/auth/login_usecase.dart';
 import 'package:social_media_mobile/domain/usecases/auth/logout_usecase.dart';
 import 'package:social_media_mobile/domain/usecases/auth/register_usecase.dart';
@@ -10,9 +11,11 @@ class AuthVM extends ChangeNotifier {
 
   bool _loading = false;
   String? _error;
+  domain.User? _currentUser;
 
   bool get loading => _loading;
   String? get error => _error;
+  domain.User? get currentUser => _currentUser;
 
   AuthVM({
     required this.loginUseCase,
@@ -32,10 +35,14 @@ class AuthVM extends ChangeNotifier {
     }
   }
 
-  Future<void> register(String email, String password) async {
+  Future<void> register(
+      String email, String password, String username, String bio) async {
     _setLoading(true);
+
     try {
-      await registerUseCase(email: email, password: password);
+      final user = await registerUseCase(
+          email: email, password: password, username: username, bio: bio);
+      _currentUser = user;
       _error = null;
     } catch (e) {
       _error = e.toString();
@@ -48,6 +55,7 @@ class AuthVM extends ChangeNotifier {
     _setLoading(true);
     try {
       await logoutUseCase();
+      _currentUser = null;
       _error = null;
     } catch (e) {
       _error = e.toString();
