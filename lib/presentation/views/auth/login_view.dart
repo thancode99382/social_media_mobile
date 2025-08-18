@@ -1,52 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginView extends StatefulWidget {
   final VoidCallback show;
-  const LoginScreen(this.show, {super.key});
+  const LoginView(this.show, {super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginViewState extends State<LoginView> {
   final email = TextEditingController();
   final password = TextEditingController();
 
-  FocusNode email_F = FocusNode();
-  FocusNode password_F = FocusNode();
+  final FocusNode emailF = FocusNode();
+  final FocusNode passwordF = FocusNode();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-          child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          SizedBox(
-            width: 96.w,
-            height: 100.h,
-          ),
-          Center(
-            child: Image.asset('images/logo_apple.png'),
-          ),
-          SizedBox(height: 120.h),
-          Textfield(email, Icons.email, 'Email', email_F),
-          SizedBox(height: 15.h),
-          Textfield(password, Icons.lock, 'Password', password_F),
-          SizedBox(height: 10.h),
-          Forgot(),
-          SizedBox(height: 10.h),
-          Login(),
-          SizedBox(height: 10.h),
-          Have()
-        ],
-      )),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            SizedBox(width: 96.w, height: 100.h),
+            Center(child: Image.asset('images/logo_apple.png')),
+            SizedBox(height: 120.h),
+            _textField(email, Icons.email, 'Email', emailF),
+            SizedBox(height: 15.h),
+            _textField(password, Icons.lock, 'Password', passwordF),
+            SizedBox(height: 10.h),
+            _forgot(),
+            SizedBox(height: 10.h),
+            _loginBtn(),
+            SizedBox(height: 10.h),
+            _haveAccount()
+          ],
+        ),
+      ),
     );
   }
 
-  Widget Have() {
+  Widget _haveAccount() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.w),
       child: Row(
@@ -56,18 +52,20 @@ class _LoginScreenState extends State<LoginScreen> {
               style: TextStyle(fontSize: 13.sp, color: Colors.grey)),
           GestureDetector(
             onTap: widget.show,
-            child: Text(" Signup",
-                style: TextStyle(
-                    fontSize: 15.sp,
-                    color: Colors.blue,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              " Signup",
+              style: TextStyle(
+                  fontSize: 15.sp,
+                  color: Colors.blue,
+                  fontWeight: FontWeight.bold),
+            ),
           )
         ],
       ),
     );
   }
 
-  Widget Login() {
+  Widget _loginBtn() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.w),
       child: Container(
@@ -76,30 +74,28 @@ class _LoginScreenState extends State<LoginScreen> {
         height: 44.h,
         decoration: BoxDecoration(
             color: Colors.black, borderRadius: BorderRadius.circular(10.r)),
-        child: Text(
-          'Log in',
-          style: TextStyle(
-              fontSize: 23.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.bold),
-        ),
+        child: Text('Log in',
+            style: TextStyle(
+                fontSize: 23.sp,
+                color: Colors.white,
+                fontWeight: FontWeight.bold)),
       ),
     );
   }
 
-  Widget Forgot() {
+  Widget _forgot() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.w),
-      child: Text(
-        'Forgot your password?',
-        style: TextStyle(
-            fontSize: 13.sp, color: Colors.blue, fontWeight: FontWeight.bold),
-      ),
+      child: Text('Forgot your password?',
+          style: TextStyle(
+              fontSize: 13.sp,
+              color: Colors.blue,
+              fontWeight: FontWeight.bold)),
     );
   }
 
-  Widget Textfield(TextEditingController controller, IconData icon, String type,
-      FocusNode focusNode) {
+  Widget _textField(TextEditingController controller, IconData icon,
+      String type, FocusNode focusNode) {
     return Container(
       height: 44.h,
       decoration: BoxDecoration(

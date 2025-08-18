@@ -1,79 +1,70 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class SignupScreen extends StatefulWidget {
+class SignupView extends StatefulWidget {
   final VoidCallback show;
-
-  const SignupScreen(this.show, {super.key});
+  const SignupView(this.show, {super.key});
 
   @override
-  State<SignupScreen> createState() => _SignupScreenState();
+  State<SignupView> createState() => _SignupViewState();
 }
 
-class _SignupScreenState extends State<SignupScreen> {
+class _SignupViewState extends State<SignupView> {
   final email = TextEditingController();
   final password = TextEditingController();
   final bio = TextEditingController();
   final username = TextEditingController();
   final passwordConfirm = TextEditingController();
-  FocusNode email_F = FocusNode();
-  FocusNode password_F = FocusNode();
-  FocusNode bio_F = FocusNode();
-  FocusNode username_F = FocusNode();
-  FocusNode passwordConfirm_F = FocusNode();
+
+  final FocusNode emailF = FocusNode();
+  final FocusNode passwordF = FocusNode();
+  final FocusNode bioF = FocusNode();
+  final FocusNode usernameF = FocusNode();
+  final FocusNode passwordConfirmF = FocusNode();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-          child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          SizedBox(
-            width: 96.w,
-            height: 30.h,
-          ),
-          Center(
-            child: Image.asset('images/logo_apple.png'),
-          ),
-          SizedBox(height: 60.h),
-          Center(
-              child: CircleAvatar(
-            radius: 32.r,
-            backgroundColor: Colors.grey.shade200,
-            backgroundImage: AssetImage('images/profile.png'),
-          )),
-          SizedBox(height: 120.h),
-          Textfield(email, Icons.email, 'Email', email_F),
-          SizedBox(height: 15.h),
-          Textfield(username, Icons.person, 'Username', username_F),
-          SizedBox(height: 10.h),
-          Textfield(bio, Icons.abc, 'Bio', bio_F),
-          SizedBox(height: 10.h),
-          Textfield(password, Icons.lock, 'Password', password_F),
-          SizedBox(height: 10.h),
-          Textfield(passwordConfirm, Icons.lock, 'PasswordConfirm',
-              passwordConfirm_F),
-          SizedBox(height: 20.h),
-          Login(),
-          SizedBox(height: 10.h),
-          Have()
-        ],
-      )),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            SizedBox(width: 96.w, height: 30.h),
+            Center(child: Image.asset('images/logo_apple.png')),
+            SizedBox(height: 60.h),
+            SizedBox(height: 120.h),
+            _textField(email, Icons.email, 'Email', emailF),
+            SizedBox(height: 15.h),
+            _textField(username, Icons.person, 'Username', usernameF),
+            SizedBox(height: 10.h),
+            _textField(bio, Icons.abc, 'Bio', bioF),
+            SizedBox(height: 10.h),
+            _textField(password, Icons.lock, 'Password', passwordF),
+            SizedBox(height: 10.h),
+            _textField(passwordConfirm, Icons.lock, 'PasswordConfirm',
+                passwordConfirmF),
+            SizedBox(height: 20.h),
+            _signupBtn(),
+            SizedBox(height: 10.h),
+            _haveAccount(),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget Have() {
+  Widget _haveAccount() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.w),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text("You had account?",
+          Text('You had account?',
               style: TextStyle(fontSize: 13.sp, color: Colors.grey)),
           GestureDetector(
             onTap: widget.show,
-            child: Text(" Login",
+            child: Text(' Login',
                 style: TextStyle(
                     fontSize: 15.sp,
                     color: Colors.blue,
@@ -84,7 +75,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  Widget Login() {
+  Widget _signupBtn() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10.w),
       child: Container(
@@ -93,30 +84,17 @@ class _SignupScreenState extends State<SignupScreen> {
         height: 44.h,
         decoration: BoxDecoration(
             color: Colors.black, borderRadius: BorderRadius.circular(10.r)),
-        child: Text(
-          'Sign up',
-          style: TextStyle(
-              fontSize: 23.sp,
-              color: Colors.white,
-              fontWeight: FontWeight.bold),
-        ),
+        child: Text('Sign up',
+            style: TextStyle(
+                fontSize: 23.sp,
+                color: Colors.white,
+                fontWeight: FontWeight.bold)),
       ),
     );
   }
 
-  // Widget Forgot() {
-  //   return Padding(
-  //     padding: EdgeInsets.symmetric(horizontal: 10.w),
-  //     child: Text(
-  //       'Forgot your password?',
-  //       style: TextStyle(
-  //           fontSize: 13.sp, color: Colors.blue, fontWeight: FontWeight.bold),
-  //     ),
-  //   );
-  // }
-
-  Widget Textfield(TextEditingController controller, IconData icon, String type,
-      FocusNode focusNode) {
+  Widget _textField(TextEditingController controller, IconData icon,
+      String type, FocusNode focusNode) {
     return Container(
       height: 44.h,
       decoration: BoxDecoration(
