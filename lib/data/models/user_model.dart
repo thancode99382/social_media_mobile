@@ -5,7 +5,6 @@ class UserModel {
   final String uid;
   final String email;
   final String username;
-  final String bio;
   final String? photoUrl;
   final DateTime? createdAt;
 
@@ -13,7 +12,6 @@ class UserModel {
     required this.uid,
     required this.email,
     required this.username,
-    required this.bio,
     this.photoUrl,
     this.createdAt,
   });
@@ -27,7 +25,6 @@ class UserModel {
       uid: uid,
       email: map['email'] ?? '',
       username: map['username'] ?? '',
-      bio: map['bio'] ?? '',
       photoUrl: map['photoUrl'] as String?,
       createdAt: createdAt,
     );
@@ -37,7 +34,6 @@ class UserModel {
     return {
       'email': email,
       'username': username,
-      'bio': bio,
       if (photoUrl != null) 'photoUrl': photoUrl,
       'createdAt': createdAt != null
           ? Timestamp.fromDate(createdAt!)
@@ -49,7 +45,6 @@ class UserModel {
         uid: uid,
         email: email,
         username: username,
-        bio: bio,
         photoUrl: photoUrl,
         createdAt: createdAt,
       );
@@ -58,7 +53,6 @@ class UserModel {
         uid: user.uid,
         email: user.email,
         username: user.username,
-        bio: user.bio,
         photoUrl: user.photoUrl,
         createdAt: user.createdAt,
       );

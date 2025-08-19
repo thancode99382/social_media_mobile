@@ -9,13 +9,11 @@ class RegisterUseCase {
     required String email,
     required String password,
     required String username,
-    required String bio,
   }) {
     return repository.register(
       email: email,
       password: password,
       username: username,
-      bio: bio,
     );
   }
 }

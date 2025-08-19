@@ -1,171 +1,252 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:social_media_mobile/core/theme/app_colors.dart';
+import 'package:social_media_mobile/core/theme/app_font.dart';
+import 'package:social_media_mobile/core/theme/app_font_theme.dart';
 import 'package:social_media_mobile/presentation/providers/auth_provider.dart';
+import 'package:social_media_mobile/presentation/views/auth/widgets/button_auth.dart';
+import 'package:social_media_mobile/presentation/views/auth/widgets/custom_text_field.dart';
+import 'package:social_media_mobile/presentation/views/auth/widgets/social_login_buttons.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SignupView extends ConsumerStatefulWidget {
   final VoidCallback show;
+
   const SignupView(this.show, {super.key});
 
   @override
-  ConsumerState<SignupView> createState() => _SignupViewState();
+  ConsumerState<SignupView> createState() => _LoginScreenState();
 }
 
-class _SignupViewState extends ConsumerState<SignupView> {
-  final email = TextEditingController();
-  final password = TextEditingController();
-  final bio = TextEditingController();
-  final username = TextEditingController();
-  final passwordConfirm = TextEditingController();
-
-  final FocusNode emailF = FocusNode();
-  final FocusNode passwordF = FocusNode();
-  final FocusNode bioF = FocusNode();
-  final FocusNode usernameF = FocusNode();
-  final FocusNode passwordConfirmF = FocusNode();
-
-  String? localError;
+class _LoginScreenState extends ConsumerState<SignupView> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
+  bool _isPasswordVisible = false;
+  bool _isLoading = false;
 
   @override
-  Widget build(BuildContext context) {
-    final vm = ref.watch(authVMProvider);
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            SizedBox(width: 96.w, height: 30.h),
-            Center(child: Image.asset('images/logo_apple.png')),
-            SizedBox(height: 60.h),
-            SizedBox(height: 120.h),
-            _textField(email, Icons.email, 'Email', emailF),
-            SizedBox(height: 15.h),
-            _textField(username, Icons.person, 'Username', usernameF),
-            SizedBox(height: 10.h),
-            _textField(bio, Icons.abc, 'Bio', bioF),
-            SizedBox(height: 10.h),
-            _textField(password, Icons.lock, 'Password', passwordF,
-                obscure: true),
-            SizedBox(height: 10.h),
-            _textField(passwordConfirm, Icons.lock, 'PasswordConfirm',
-                passwordConfirmF,
-                obscure: true),
-            if (localError != null || vm.error != null)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                child: Text(
-                  localError ?? vm.error ?? '',
-                  style: TextStyle(color: Colors.red, fontSize: 12.sp),
-                ),
-              ),
-            SizedBox(height: 20.h),
-            _signupBtn(vm),
-            SizedBox(height: 10.h),
-            _haveAccount(),
-          ],
-        ),
-      ),
-    );
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
-  Widget _haveAccount() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 15.w),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Text('You had account?',
-              style: TextStyle(fontSize: 13.sp, color: Colors.grey)),
-          GestureDetector(
-            onTap: widget.show,
-            child: Text(' Login',
-                style: TextStyle(
-                    fontSize: 15.sp,
-                    color: Colors.blue,
-                    fontWeight: FontWeight.bold)),
-          )
-        ],
-      ),
-    );
-  }
+  Future<void> _handleSignOn() async {
+    if (!_formKey.currentState!.validate()) return;
 
-  Widget _signupBtn(vm) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10.w),
-      child: GestureDetector(
-        onTap: vm.loading ? null : _onSignup,
-        child: Container(
-          alignment: Alignment.center,
-          width: double.infinity,
-          height: 44.h,
-          decoration: BoxDecoration(
-            color: vm.loading ? Colors.grey : Colors.black,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: vm.loading
-              ? SizedBox(
-                  height: 24.h,
-                  width: 24.h,
-                  child: const CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2))
-              : Text('Sign up',
-                  style: TextStyle(
-                      fontSize: 23.sp,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold)),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _onSignup() async {
-    setState(() => localError = null);
-    if (password.text.trim() != passwordConfirm.text.trim()) {
-      setState(() => localError = 'Passwords do not match');
-      return;
-    }
+    setState(() => _isLoading = true);
     final vm = ref.read(authVMProvider);
 
     await vm.register(
-      email.text.trim(),
-      password.text.trim(),
-      username.text.trim(),
-      bio.text.trim(),
+      _emailController.text.trim(),
+      _passwordController.text.trim(),
+      _nameController.text,
     );
 
-    if (vm.error == null) {
-      // Optionally navigate or switch back to login view
-      widget.show();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (vm.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.error!)),
+      );
+      return;
     }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Account created! Please sign in.')),
+    );
+    widget.show();
   }
 
-  Widget _textField(TextEditingController controller, IconData icon,
-      String type, FocusNode focusNode,
-      {bool obscure = false}) {
-    return Container(
-      height: 44.h,
-      decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(5.r)),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10.w),
-        child: TextField(
-          obscureText: obscure,
-          style: TextStyle(fontSize: 18.sp, color: Colors.black),
-          controller: controller,
-          focusNode: focusNode,
-          decoration: InputDecoration(
-            hintText: type,
-            prefixIcon: Icon(icon,
-                color: focusNode.hasFocus ? Colors.black : Colors.grey),
-            contentPadding:
-                EdgeInsets.symmetric(horizontal: 15.w, vertical: 15.h),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(5.r),
-                borderSide: BorderSide(color: Colors.grey, width: 2.w)),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(5.r),
-                borderSide: BorderSide(color: Colors.black, width: 2.w)),
+  void _handleSocialLogin(String provider) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Sign in with $provider pressed')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(24.0.r),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(height: 10.h),
+
+                // Title
+                Text(
+                  'Create Account',
+                  style: Theme.of(context).textTheme.displayMedium,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 8.h),
+                // Subtitle
+                Text(
+                  'I\'ll your information below or register with your social account',
+                  style: AppFonts.subtitleMuted,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 30.h),
+
+                // name field
+                CustomTextField(
+                    label: "Name",
+                    controller: _nameController,
+                    hintText: "Micah Jordan",
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your name';
+                      }
+                      return null;
+                    }),
+
+                SizedBox(height: 15.h),
+
+                CustomTextField(
+                    label: "Email",
+                    controller: _emailController,
+                    hintText: "example@gmail.com",
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your email';
+                      }
+                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                          .hasMatch(value)) {
+                        return 'Please enter a valid email';
+                      }
+                      return null;
+                    }),
+
+                SizedBox(height: 15.h),
+
+                // Password field
+                CustomTextField(
+                  label: "Password",
+                  controller: _passwordController,
+                  hintText: "••••••••••••",
+                  obscureText: !_isPasswordVisible,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _isPasswordVisible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: Colors.grey[600],
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isPasswordVisible = !_isPasswordVisible;
+                      });
+                    },
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your password';
+                    }
+                    if (value.length < 6) {
+                      return 'Password must be at least 6 characters';
+                    }
+                    return null;
+                  },
+                ),
+
+                SizedBox(height: 12.h),
+
+                // Forgot Password
+
+                SizedBox(height: 30.h),
+
+// Signin button
+                ButtonAuth(
+                  isLoading: _isLoading,
+                  onPressed: _handleSignOn,
+                  text: "Sign Up",
+                ),
+
+                SizedBox(height: 30.h),
+
+                // Or sign in with
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: Colors.grey[300])),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'Or sign in with',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: AppColors.gray600),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: Colors.grey[300])),
+                  ],
+                ),
+
+                SizedBox(height: 30.h),
+
+                // Social Login Buttons
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SocialButton(
+                      icon: Icons.apple,
+                      onPressed: () => _handleSocialLogin('Apple'),
+                    ),
+                    const SizedBox(width: 20),
+                    SocialButton(
+                      icon: Icons.g_mobiledata,
+                      onPressed: () => _handleSocialLogin('Google'),
+                    ),
+                    const SizedBox(width: 20),
+                    SocialButton(
+                      icon: Icons.facebook,
+                      onPressed: () => _handleSocialLogin('Facebook'),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: 40.h),
+
+                // Sign Up Link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Don\'t have an account? ',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(color: AppColors.gray600),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Sign up pressed')),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: GestureDetector(
+                        onTap: widget.show,
+                        child: Text('Sign In', style: AppFonts.primary14500),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

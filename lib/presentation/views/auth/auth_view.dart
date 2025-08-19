@@ -21,7 +21,8 @@ class _AuthViewState extends State<AuthView> {
   @override
   Widget build(BuildContext context) {
     if (showLogin) {
-      return LoginView(toggle);
+      // return LoginView(toggle);
+      return LoginScreen(toggle);
     } else {
       return SignupView(toggle);
     }

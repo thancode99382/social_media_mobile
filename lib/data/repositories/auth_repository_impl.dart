@@ -22,13 +22,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
     required String username,
-    required String bio,
   }) async {
     final model = await authDatasource.register(
       email: email,
       password: password,
       username: username,
-      bio: bio,
     );
     return model.toEntity();
   }

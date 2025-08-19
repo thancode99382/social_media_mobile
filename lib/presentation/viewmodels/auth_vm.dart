@@ -35,13 +35,12 @@ class AuthVM extends ChangeNotifier {
     }
   }
 
-  Future<void> register(
-      String email, String password, String username, String bio) async {
+  Future<void> register(String email, String password, String username) async {
     _setLoading(true);
 
     try {
       final user = await registerUseCase(
-          email: email, password: password, username: username, bio: bio);
+          email: email, password: password, username: username);
       _currentUser = user;
       _error = null;
     } catch (e) {

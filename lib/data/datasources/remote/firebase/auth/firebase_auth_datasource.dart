@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:social_media_mobile/core/errors/error_handler.dart';
+import 'package:social_media_mobile/core/errors/exceptions.dart';
 import 'package:social_media_mobile/data/models/user_model.dart';
 
 abstract class FirebaseAuthDatasource {
@@ -9,7 +11,6 @@ abstract class FirebaseAuthDatasource {
     required String email,
     required String password,
     required String username,
-    required String bio,
   });
 
   Future<void> logout();
@@ -27,12 +28,24 @@ class FirebaseAuthDatasourceImpl implements FirebaseAuthDatasource {
 
   @override
   Future<void> login({required String email, required String password}) async {
-    await _auth.signInWithEmailAndPassword(email: email, password: password);
+    try {
+      await _auth.signInWithEmailAndPassword(email: email, password: password);
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw ErrorHandler.fromFirebaseAuth(e);
+    } catch (e, st) {
+      throw ErrorHandler.unknown(e, st);
+    }
   }
 
   @override
   Future<void> logout() async {
-    await _auth.signOut();
+    try {
+      await _auth.signOut();
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw ErrorHandler.fromFirebaseAuth(e);
+    } catch (e, st) {
+      throw ErrorHandler.unknown(e, st);
+    }
   }
 
   @override
@@ -40,24 +53,31 @@ class FirebaseAuthDatasourceImpl implements FirebaseAuthDatasource {
     required String email,
     required String password,
     required String username,
-    required String bio,
   }) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    final uid = credential.user?.uid;
-    if (uid == null) {
-      throw StateError('Failed to create user');
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      final uid = credential.user?.uid;
+      if (uid == null) {
+        throw const AppException(
+            code: 'no_uid', message: 'Failed to create user');
+      }
+      final model = UserModel(
+        uid: uid,
+        email: email,
+        username: username,
+        createdAt: DateTime.now(),
+      );
+      await _firestore.collection('users').doc(uid).set(model.toMap());
+      return model;
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw ErrorHandler.fromFirebaseAuth(e);
+    } on FirebaseException catch (e) {
+      throw ErrorHandler.fromFirestore(e);
+    } catch (e, st) {
+      throw ErrorHandler.unknown(e, st);
     }
-    final model = UserModel(
-      uid: uid,
-      email: email,
-      username: username,
-      bio: bio,
-      createdAt: DateTime.now(),
-    );
-    await _firestore.collection('users').doc(uid).set(model.toMap());
-    return model;
   }
 }
