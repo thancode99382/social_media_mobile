@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:social_media_mobile/core/theme/app_colors.dart';
 import 'package:social_media_mobile/core/theme/app_font.dart';
-import 'package:social_media_mobile/core/theme/app_font_theme.dart';
+import 'package:social_media_mobile/presentation/navigation/route_names.dart';
 import 'package:social_media_mobile/presentation/providers/auth_provider.dart';
 import 'package:social_media_mobile/presentation/views/auth/widgets/button_auth.dart';
 import 'package:social_media_mobile/presentation/views/auth/widgets/custom_text_field.dart';
@@ -61,9 +62,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Login successful.')),
-    );
+    // Navigate to main screen and remove previous routes
+    context.go(Routes.main);
   }
 
   void _handleSocialLogin(String provider) {

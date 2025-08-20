@@ -6,6 +6,14 @@ class AppColors {
   static const Color primary = Color(0xFF6366F1);
   static const Color primaryDark = Color(0xFF6366F1);
   static const Color secondary = Color(0xFFFFC107);
+  static const Color pink = Color(0xFFFF2D55);
+
+  // Gradients
+  static const LinearGradient primaryGradient = LinearGradient(
+    begin: Alignment.bottomLeft,
+    end: Alignment.topRight,
+    colors: [primary, pink],
+  );
 
   // Surfaces
   static const Color background = Color(0xFFFFFFFF);
