@@ -3,6 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:social_media_mobile/presentation/navigation/route_names.dart';
 import 'package:social_media_mobile/presentation/views/auth/auth_view.dart';
 import 'package:social_media_mobile/presentation/views/home/home_screen.dart';
+import 'package:social_media_mobile/presentation/views/tabs/home/home_tab.dart';
+import 'package:social_media_mobile/presentation/views/tabs/messages/messages_tab.dart';
+import 'package:social_media_mobile/presentation/views/tabs/alerts/alerts_tab.dart';
+import 'package:social_media_mobile/presentation/views/tabs/profile/profile_tab.dart';
+import 'package:social_media_mobile/presentation/views/profile/person_info_screen.dart';
+import 'package:social_media_mobile/presentation/viewmodels/auth_vm.dart';
 
 enum SlideDirection { right, left, up, down }
 
@@ -57,21 +63,87 @@ class SlideRouteTransition extends CustomTransitionPage<void> {
         );
 }
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: Routes.login,
-  routes: [
-    GoRoute(
-      path: Routes.login,
-      pageBuilder: (context, state) => state.slidePage(const AuthView()),
-    ),
-    GoRoute(
-      path: Routes.main,
-      pageBuilder: (context, state) => state.slidePage(const HomeScreen()),
-    ),
-    GoRoute(
-      path: Routes.personInfo,
-      pageBuilder: (context, state) =>
-          state.slidePage(const PersonInfoScreen()),
-    ),
-  ],
-);
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(debugLabel: 'home');
+final _shellNavigatorMessagesKey =
+    GlobalKey<NavigatorState>(debugLabel: 'messages');
+final _shellNavigatorAlertsKey =
+    GlobalKey<NavigatorState>(debugLabel: 'alerts');
+final _shellNavigatorProfileKey =
+    GlobalKey<NavigatorState>(debugLabel: 'profile');
+
+GoRouter buildRouter(AuthVM auth) {
+  return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: auth.isLoggedIn ? Routes.home : Routes.login,
+    refreshListenable: auth,
+    redirect: (context, state) {
+      final loggedIn = auth.isLoggedIn;
+      final loggingIn = state.matchedLocation == Routes.login;
+
+      if (!loggedIn && !loggingIn) return Routes.login;
+      if (loggedIn && loggingIn) return Routes.home;
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: Routes.login,
+        pageBuilder: (context, state) => state.slidePage(const AuthView()),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return HomeScreen(shell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            navigatorKey: _shellNavigatorHomeKey,
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                pageBuilder: (context, state) =>
+                    state.slidePage(const HomeTab()),
+                routes: [
+                  GoRoute(
+                    path: Routes.personInfo,
+                    pageBuilder: (context, state) =>
+                        state.slidePage(const PersonInfoScreen()),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _shellNavigatorMessagesKey,
+            routes: [
+              GoRoute(
+                path: Routes.messages,
+                pageBuilder: (context, state) =>
+                    state.slidePage(const MessagesTab()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _shellNavigatorAlertsKey,
+            routes: [
+              GoRoute(
+                path: Routes.alerts,
+                pageBuilder: (context, state) =>
+                    state.slidePage(const AlertsTab()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _shellNavigatorProfileKey,
+            routes: [
+              GoRoute(
+                path: Routes.profile,
+                pageBuilder: (context, state) =>
+                    state.slidePage(const ProfileTab()),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}

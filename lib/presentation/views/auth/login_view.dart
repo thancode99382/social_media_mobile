@@ -63,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     // Navigate to main screen and remove previous routes
-    context.go(Routes.main);
+    context.go(Routes.home);
   }
 
   void _handleSocialLogin(String provider) {

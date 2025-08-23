@@ -7,9 +7,12 @@ class Routes {
   static const String login = '/login';
   static const String otp = '/otp';
   static const String onboarding = '/onboarding';
-  static const String main = '/main';
+  static const String home = '/home';
+  static const String messages = '/messages';
+  static const String alerts = '/alerts';
+  static const String profile = '/profile';
   static const String accountInformation = '/accountInformation';
   static const String appearances = '/appearances';
   static const String languages = '/languages';
-  static const String personInfo = '/person-info';
+  static const String personInfo = '/personInfo';
 }
