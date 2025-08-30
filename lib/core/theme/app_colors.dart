@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 /// Central place for brand colors and semantic colors.
 class AppColors {
   // Brand/seed
-  static const Color primary = Color(0xFF6366F1);
+  static const Color primary = Color(0xFF6B73FF);
   static const Color primaryDark = Color(0xFF6366F1);
   static const Color secondary = Color(0xFFFFC107);
-  static const Color pink = Color(0xFFFF2D55);
+  static const Color pink = Color(0xFF9DD5FF);
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
@@ -14,6 +14,8 @@ class AppColors {
     end: Alignment.topRight,
     colors: [primary, pink],
   );
+
+  // Color(0xFF6B73FF), Color(0xFF9DD5FF)
 
   // Surfaces
   static const Color background = Color(0xFFFFFFFF);
@@ -24,7 +26,7 @@ class AppColors {
   static const Color textPrimary = Color(0xFF111827);
   static const Color textSecondary = Color(0xFF6B7280);
   static const Color textDisabled = Color(0xFF9CA3AF);
-
+  static const Color textWhite = Color(0xFFFFFFFF);
   // Status
   static const Color success = Color(0xFF10B981);
   static const Color warning = Color(0xFFF59E0B);
