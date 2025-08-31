@@ -24,14 +24,14 @@ class StoryItem extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: 75.w,
-          height: 75.h,
+          width: 70.w,
+          height: 70.h,
           child: Stack(
             alignment: Alignment.center,
             children: [
               // Draw only the gradient stroke (ring), not a filled circle.
               CustomPaint(
-                size: Size(75.w, 75.h),
+                size: Size(70.w, 70.h),
                 painter: _GradientRingPainter(
                   gradient: AppColors.primaryGradient,
                   strokeWidth: gradientRing,

@@ -5,7 +5,7 @@ import 'package:social_media_mobile/presentation/views/auth/auth_view.dart';
 import 'package:social_media_mobile/presentation/views/home/home_screen.dart';
 import 'package:social_media_mobile/presentation/views/tabs/home/home_tab.dart';
 import 'package:social_media_mobile/presentation/views/tabs/messages/messages_tab.dart';
-import 'package:social_media_mobile/presentation/views/tabs/alerts/alerts_tab.dart';
+import 'package:social_media_mobile/presentation/views/tabs/notifications/notifcation_tab.dart';
 import 'package:social_media_mobile/presentation/views/tabs/profile/profile_tab.dart';
 import 'package:social_media_mobile/presentation/views/profile/person_info_screen.dart';
 import 'package:social_media_mobile/presentation/viewmodels/auth_vm.dart';
@@ -128,7 +128,7 @@ GoRouter buildRouter(AuthVM auth) {
               GoRoute(
                 path: Routes.alerts,
                 pageBuilder: (context, state) =>
-                    state.slidePage(const AlertsTab()),
+                    state.slidePage(const NotificationTab()),
               ),
             ],
           ),
