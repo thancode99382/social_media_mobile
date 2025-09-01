@@ -60,16 +60,21 @@ class FirebaseAuthDatasourceImpl implements FirebaseAuthDatasource {
         password: password,
       );
       final uid = credential.user?.uid;
+
+      print("uid>>>>>>>>>>>>>>>>>>>>>>${uid}");
+
       if (uid == null) {
         throw const AppException(
             code: 'no_uid', message: 'Failed to create user');
       }
+
       final model = UserModel(
         uid: uid,
         email: email,
         username: username,
         createdAt: DateTime.now(),
       );
+
       await _firestore.collection('users').doc(uid).set(model.toMap());
       return model;
     } on fb_auth.FirebaseAuthException catch (e) {

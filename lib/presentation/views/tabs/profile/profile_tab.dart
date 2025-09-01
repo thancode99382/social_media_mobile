@@ -2,15 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:social_media_mobile/core/theme/app_colors.dart';
-
+import 'package:social_media_mobile/presentation/providers/auth_provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:social_media_mobile/core/extension/context_extensions.dart';
 
-class ProfileTab extends ConsumerWidget {
+class ProfileTab extends ConsumerStatefulWidget {
   const ProfileTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileTab> createState() => _ProfileTab();
+}
+
+class _ProfileTab extends ConsumerState<ProfileTab> {
+  Future<void> _handleLogout() async {
+    final vm = ref.read(authVMProvider);
+
+    await vm.logout();
+
+    if (vm.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.error!)),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Logout successfully')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       // appBar: AppBar(title: const Text('Profile')),
       body: SafeArea(
@@ -23,7 +45,7 @@ class ProfileTab extends ConsumerWidget {
               SizedBox(height: 30.h),
               _buildStatsRow(context),
               SizedBox(height: 30.h),
-              _buildActionButtons(context),
+              _buildActionButtons(context, _handleLogout),
               SizedBox(height: 30.h),
               _buildTabBar()
             ],
@@ -106,7 +128,8 @@ Widget _buildStatItem(String count, String label, BuildContext context) {
   );
 }
 
-Widget _buildActionButtons(BuildContext context) {
+Widget _buildActionButtons(
+    BuildContext context, Future<void> Function() onMessagePressed) {
   return Row(
     children: [
       Expanded(
@@ -148,7 +171,7 @@ Widget _buildActionButtons(BuildContext context) {
             borderRadius: BorderRadius.circular(15.r),
           ),
           child: ElevatedButton(
-            onPressed: () {},
+            onPressed: () async => await onMessagePressed(),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
