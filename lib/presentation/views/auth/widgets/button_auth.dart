@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:social_media_mobile/core/extension/context_extensions.dart';
 import 'package:social_media_mobile/core/theme/app_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:social_media_mobile/presentation/views/auth/widgets/social_login_buttons.dart';
 
 class ButtonAuth extends StatelessWidget {
   final bool isLoading;

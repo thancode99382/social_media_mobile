@@ -1,18 +1,19 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:social_media_mobile/core/extension/context_extensions.dart';
+import 'package:social_media_mobile/core/extension/date_extensions.dart';
 import 'package:social_media_mobile/core/theme/app_colors.dart';
+import 'package:social_media_mobile/core/utils/share_post_helper.dart';
+import 'package:social_media_mobile/domain/entities/post.dart';
+import 'package:social_media_mobile/presentation/providers/post_provider.dart';
+import 'package:social_media_mobile/presentation/views/tabs/home/widgets/comments_sheet.dart';
 
-enum PostImageType { square, portrait, landscape }
+/// A single feed post with like, comment, share and delete actions.
+class PostItem extends ConsumerWidget {
+  final Post post;
 
-class PostItem extends StatelessWidget {
-  // Constants
-  static const String _profileImageUrl = "https://i.pravatar.cc/150?img=3";
-  static const String _postImageUrl =
-      "https://i.pinimg.com/736x/d1/4a/35/d14a35f369e35fb74fda5545b784818b.jpg";
-  static const String _userName = 'Angelina Hall';
-  static const String _timeAgo = '2 hours ago';
+  const PostItem({super.key, required this.post});
 
   // UI Constants
   static final double _avatarSize = 40.w;
@@ -21,41 +22,36 @@ class PostItem extends StatelessWidget {
   static final double _spacingMedium = 16.h;
   static final double _spacingSmall = 4.w;
 
-  // Dynamic properties
-  final PostImageType postType;
-  final String? customImageUrl;
-  final String? customUserName;
-
-  const PostItem({
-    super.key,
-    this.postType = PostImageType.square,
-    this.customImageUrl,
-    this.customUserName,
-  });
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = context.isDark;
     final primaryIconColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+
+    // The logged-in user, to decide if this post is "mine" (can delete).
+    final currentUserId = ref.watch(currentUserProvider).valueOrNull?.uid;
+    final isMine = currentUserId != null && post.userId == currentUserId;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildHeader(context, primaryIconColor),
+        _buildHeader(context, ref, primaryIconColor, isMine),
         SizedBox(height: _spacingSmall),
         _buildTitle(context),
-        SizedBox(height: _spacingSmall),
-        _buildPostImage(context),
+        if (post.imageUrl != null && post.imageUrl!.isNotEmpty) ...[
+          SizedBox(height: _spacingSmall),
+          _buildPostImage(context),
+        ],
         SizedBox(height: _spacingMedium),
-        _buildActions(context, primaryIconColor),
+        _buildActions(context, ref, primaryIconColor, isMine),
         SizedBox(height: _spacingSmall),
       ],
     );
   }
 
-  Widget _buildHeader(BuildContext context, Color primaryIconColor) {
+  Widget _buildHeader(
+      BuildContext context, WidgetRef ref, Color primaryIconColor, bool isMine) {
     final targetCacheSize =
         (_avatarSize * MediaQuery.of(context).devicePixelRatio).round();
 
@@ -69,11 +65,11 @@ class PostItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(customUserName ?? _userName,
+                Text(post.username,
                     style: context.tt.labelLarge
                         ?.copyWith(fontWeight: FontWeight.w900)),
                 Text(
-                  _timeAgo,
+                  post.createdAt.timeAgo,
                   style: context.tt.bodySmall?.copyWith(
                     color: AppColors.gray600,
                     fontWeight: FontWeight.w600,
@@ -82,21 +78,59 @@ class PostItem extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
-            Icons.more_horiz,
-            size: _iconSize,
-            color: primaryIconColor,
-          ),
+          if (isMine)
+            IconButton(
+              icon: Icon(Icons.delete_outline,
+                  size: _iconSize, color: primaryIconColor),
+              onPressed: () => _confirmDelete(context, ref),
+              tooltip: 'Delete post',
+            )
+          else
+            Icon(
+              Icons.more_horiz,
+              size: _iconSize,
+              color: primaryIconColor,
+            ),
         ],
       ),
     );
   }
 
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete post?'),
+        content: const Text('This will permanently remove your post.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final vm = ref.read(postVMProvider);
+    final ok = await vm.deletePost(post.postId);
+
+    if (!context.mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(vm.error ?? 'Failed to delete')));
+    }
+  }
+
   Widget _buildTitle(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
-      child: Text("I have just spent 3 amazing days in my home town!",
-          style: context.tt.titleSmall),
+      child: Text(post.content, style: context.tt.titleSmall),
     );
   }
 
@@ -105,41 +139,36 @@ class PostItem extends StatelessWidget {
       width: _avatarSize,
       height: _avatarSize,
       child: ClipOval(
-        child: Image.network(
-          _profileImageUrl,
-          width: _avatarSize,
-          height: _avatarSize,
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.low,
-          cacheWidth: targetCacheSize,
-          cacheHeight: targetCacheSize,
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return Container(
-              color: AppColors.gray300,
-              alignment: Alignment.center,
-              child: SizedBox(
-                width: 14.w,
-                height: 14.w,
-                child: CircularProgressIndicator(
-                  strokeWidth: 1.5,
-                  valueColor: AlwaysStoppedAnimation(AppColors.gray600),
-                ),
-              ),
-            );
-          },
-          errorBuilder: (context, error, stackTrace) {
-            return Container(
-              color: AppColors.gray300,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.person,
-                color: AppColors.gray600,
-                size: _iconSize,
-              ),
-            );
-          },
-        ),
+        child: post.userPhotoUrl != null && post.userPhotoUrl!.isNotEmpty
+            ? Image.network(
+                post.userPhotoUrl!,
+                width: _avatarSize,
+                height: _avatarSize,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.low,
+                cacheWidth: targetCacheSize,
+                cacheHeight: targetCacheSize,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return _avatarFallback();
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  return _avatarFallback();
+                },
+              )
+            : _avatarFallback(),
+      ),
+    );
+  }
+
+  Widget _avatarFallback() {
+    return Container(
+      color: AppColors.gray300,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.person,
+        color: AppColors.gray600,
+        size: _iconSize,
       ),
     );
   }
@@ -157,7 +186,7 @@ class PostItem extends StatelessWidget {
       ),
       child: ClipRRect(
         child: Image.network(
-          customImageUrl ?? _postImageUrl,
+          post.imageUrl!,
           width: double.infinity,
           fit: BoxFit.fitWidth, // Maintain aspect ratio, fit to width
           filterQuality: FilterQuality.low,
@@ -195,16 +224,21 @@ class PostItem extends StatelessWidget {
     );
   }
 
-  Widget _buildActions(BuildContext context, Color primaryIconColor) {
+  Widget _buildActions(
+      BuildContext context, WidgetRef ref, Color primaryIconColor, bool isMine) {
+    final isLiked = post.isLikedBy(
+      ref.read(currentUserProvider).valueOrNull?.uid ?? '',
+    );
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
       child: Row(
         children: [
-          _buildActionItem(context, Icons.favorite_border, '1.1K'),
+          _buildLikeAction(context, ref, isLiked),
           SizedBox(width: 24.w),
-          _buildActionItem(context, Icons.chat_bubble_outline, '48'),
+          _buildCommentAction(context),
           SizedBox(width: 24.w),
-          _buildActionItem(context, Icons.repeat, '37'),
+          _buildShareAction(context),
           const Spacer(),
           Icon(
             Icons.bookmark_border,
@@ -216,28 +250,148 @@ class PostItem extends StatelessWidget {
     );
   }
 
-  Widget _buildActionItem(BuildContext context, IconData icon, String count) {
+  Widget _buildLikeAction(BuildContext context, WidgetRef ref, bool isLiked) {
     final isDark = context.isDark;
     final iconColor =
         isDark ? AppColors.darkTextSecondary : AppColors.textPrimary;
 
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: _iconSize,
-          color: iconColor,
-        ),
-        SizedBox(width: _spacingSmall),
-        Text(
-          count,
-          style: TextStyle(
-            fontSize: 12.sp,
-            color: iconColor,
-            fontWeight: FontWeight.w500,
+    return InkWell(
+      onTap: () => ref.read(postVMProvider).toggleLike(
+            post.postId,
+            isLiked: !isLiked,
           ),
-        ),
-      ],
+      child: Row(
+        children: [
+          Icon(
+            isLiked ? Icons.favorite : Icons.favorite_border,
+            size: _iconSize,
+            color: isLiked ? AppColors.pink : iconColor,
+          ),
+          SizedBox(width: _spacingSmall),
+          Text(
+            post.likeCount > 0 ? _compactCount(post.likeCount) : '',
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: iconColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  Widget _buildCommentAction(BuildContext context) {
+    final isDark = context.isDark;
+    final iconColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textPrimary;
+
+    return InkWell(
+      onTap: () => CommentsSheet.show(context, post.postId),
+      child: Row(
+        children: [
+          Icon(
+            Icons.chat_bubble_outline,
+            size: _iconSize,
+            color: iconColor,
+          ),
+          SizedBox(width: _spacingSmall),
+          Text(
+            post.commentCount > 0 ? _compactCount(post.commentCount) : '',
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: iconColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShareAction(BuildContext context) {
+    final isDark = context.isDark;
+    final iconColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textPrimary;
+
+    return InkWell(
+      onTap: () => _showShareSheet(context),
+      child: Row(
+        children: [
+          Icon(Icons.repeat, size: _iconSize, color: iconColor),
+          SizedBox(width: _spacingSmall),
+          Text(
+            'Share',
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: iconColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showShareSheet(BuildContext context) async {
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor:
+          context.isDark ? AppColors.darkBackground : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: 8.h),
+            Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.gray300,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: const Text('Share via...'),
+              subtitle: const Text('Share the link with other apps'),
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                await SharePostHelper.share(post);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.link),
+              title: const Text('Copy link'),
+              subtitle: const Text('Copy the post link to your clipboard'),
+              onTap: () async {
+                await SharePostHelper.copyLink(post);
+                if (sheetContext.mounted) {
+                  Navigator.of(sheetContext).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Post link copied')),
+                  );
+                }
+              },
+            ),
+            SizedBox(height: 8.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Formats counts like 1200 -> "1.2K", 21000 -> "21K".
+  String _compactCount(int count) {
+    if (count < 1000) return '$count';
+    if (count < 1000000) {
+      final k = count / 1000;
+      return k >= 100 ? '${k.round()}K' : '${k.toStringAsFixed(1)}K';
+    }
+    final m = count / 1000000;
+    return m >= 100 ? '${m.round()}M' : '${m.toStringAsFixed(1)}M';
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:social_media_mobile/core/extension/context_extensions.dart';
 import 'package:social_media_mobile/core/theme/app_colors.dart';
-import 'package:social_media_mobile/core/theme/app_font.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
@@ -31,7 +30,7 @@ class CustomTextField extends StatelessWidget {
         const SizedBox(height: 8),
         TextFormField(
             controller: controller,
-            keyboardType: TextInputType.emailAddress,
+            keyboardType: keyboardType,
             obscureText: obscureText,
             decoration: InputDecoration(
               hintText: hintText,

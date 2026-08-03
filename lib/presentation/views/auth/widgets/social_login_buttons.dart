@@ -7,10 +7,10 @@ class SocialButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   const SocialButton({
-    Key? key,
+    super.key,
     required this.icon,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class SocialButton extends StatelessWidget {
       height: 56.h,
       decoration: BoxDecoration(
         color: scheme.surface,
-        border: Border.all(color: scheme.outline.withOpacity(0.3)),
+        border: Border.all(color: scheme.outline.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: IconButton(
@@ -33,8 +33,8 @@ class SocialButton extends StatelessWidget {
         ),
         style: IconButton.styleFrom(
           foregroundColor: scheme.onSurface,
-          hoverColor: scheme.primary.withOpacity(0.08),
-          highlightColor: scheme.primary.withOpacity(0.12),
+          hoverColor: scheme.primary.withValues(alpha: 0.08),
+          highlightColor: scheme.primary.withValues(alpha: 0.12),
           splashFactory: InkRipple.splashFactory,
         ),
       ),

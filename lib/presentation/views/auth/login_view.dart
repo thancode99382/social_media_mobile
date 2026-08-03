@@ -43,17 +43,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
     final vm = ref.read(authVMProvider);
 
-    try {
-      await vm.login(
-        _emailController.text.trim(),
-        _passwordController.text.trim(),
-      );
-    } finally {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-    }
+    await vm.login(
+      _emailController.text.trim(),
+      _passwordController.text.trim(),
+    );
 
     if (!mounted) return;
+    setState(() => _isLoading = false);
 
     if (vm.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -233,20 +229,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ?.copyWith(color: AppColors.gray600),
                     ),
                     TextButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Sign up pressed')),
-                        );
-                      },
+                      onPressed: widget.show,
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: GestureDetector(
-                        onTap: widget.show,
-                        child: Text('Sign Up', style: AppFonts.primary14500),
-                      ),
+                      child: Text('Sign Up', style: AppFonts.primary14500),
                     ),
                   ],
                 ),

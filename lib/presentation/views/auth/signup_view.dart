@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:social_media_mobile/core/theme/app_colors.dart';
 import 'package:social_media_mobile/core/theme/app_font.dart';
-import 'package:social_media_mobile/core/theme/app_font_theme.dart';
+import 'package:social_media_mobile/presentation/navigation/route_names.dart';
 import 'package:social_media_mobile/presentation/providers/auth_provider.dart';
 import 'package:social_media_mobile/presentation/views/auth/widgets/button_auth.dart';
 import 'package:social_media_mobile/presentation/views/auth/widgets/custom_text_field.dart';
 import 'package:social_media_mobile/presentation/views/auth/widgets/social_login_buttons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../core/extension/context_extensions.dart';
 
 class SignupView extends ConsumerStatefulWidget {
   final VoidCallback show;
@@ -15,10 +17,10 @@ class SignupView extends ConsumerStatefulWidget {
   const SignupView(this.show, {super.key});
 
   @override
-  ConsumerState<SignupView> createState() => _LoginScreenState();
+  ConsumerState<SignupView> createState() => _SignupViewState();
 }
 
-class _LoginScreenState extends ConsumerState<SignupView> {
+class _SignupViewState extends ConsumerState<SignupView> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -30,11 +32,15 @@ class _LoginScreenState extends ConsumerState<SignupView> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
   Future<void> _handleSignOn() async {
     if (!_formKey.currentState!.validate()) return;
+
+    // Dismiss keyboard before starting async work
+    context.hideKeyboard();
 
     setState(() => _isLoading = true);
     final vm = ref.read(authVMProvider);
@@ -42,7 +48,7 @@ class _LoginScreenState extends ConsumerState<SignupView> {
     await vm.register(
       _emailController.text.trim(),
       _passwordController.text.trim(),
-      _nameController.text,
+      _nameController.text.trim(),
     );
 
     if (!mounted) return;
@@ -55,10 +61,12 @@ class _LoginScreenState extends ConsumerState<SignupView> {
       return;
     }
 
+    // Registration auto-logs the user in (see AuthVM.register), so go
+    // straight to the home screen.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Account created! Please sign in.')),
+      const SnackBar(content: Text('Welcome to Zutto!')),
     );
-    widget.show();
+    context.go(Routes.home);
   }
 
   void _handleSocialLogin(String provider) {
@@ -100,7 +108,7 @@ class _LoginScreenState extends ConsumerState<SignupView> {
                     label: "Name",
                     controller: _nameController,
                     hintText: "Micah Jordan",
-                    keyboardType: TextInputType.emailAddress,
+                    keyboardType: TextInputType.name,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your name';
@@ -216,32 +224,25 @@ class _LoginScreenState extends ConsumerState<SignupView> {
 
                 SizedBox(height: 40.h),
 
-                // Sign Up Link
+                // Sign In Link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Don\'t have an account? ',
+                      'Already have an account? ',
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium
                           ?.copyWith(color: AppColors.gray600),
                     ),
                     TextButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Sign up pressed')),
-                        );
-                      },
+                      onPressed: widget.show,
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: GestureDetector(
-                        onTap: widget.show,
-                        child: Text('Sign In', style: AppFonts.primary14500),
-                      ),
+                      child: Text('Sign In', style: AppFonts.primary14500),
                     ),
                   ],
                 ),
