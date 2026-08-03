@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Firestore rules for the Zutto social app.
+// Auth users can read all posts/comments and create their own content;
+// only the owner of a post can delete it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ---- Users ----
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    // ---- Posts ----
+    match /posts/{postId} {
+      allow read: if request.auth != null;
+
+      // Create: must be authenticated, and the post must belong to the author.
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+
+      // Update: likes/comments are updated by anyone signed in.
+      allow update: if request.auth != null;
+
+      // Delete: only the author.
+      allow delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      // ---- Comments (subcollection) ----
+      match /comments/{commentId} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if request.auth != null
+          && resource.data.userId == request.auth.uid;
+      }
+    }
+  }
+}
